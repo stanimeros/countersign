@@ -113,8 +113,9 @@ An agent's `email_send` tool that should never email anyone without your yes:
 ## Roadmap
 
 - An MCP proxy that puts any MCP server's tools behind approval, with no code changes in the tool.
+- Integration instructions for coding agents, in place of SDKs for more languages: wire Countersign into a tool in
+  any language and pass `spec/vectors.json`.
 - Several approvers per integration (any one, or all of them).
-- SDKs beyond Node.
 - Android, with the signing key in StrongBox.
 
 ## Who can use it, and limits
