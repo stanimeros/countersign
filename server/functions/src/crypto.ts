@@ -3,7 +3,7 @@
 // stored values of an integration secret, and signing webhooks. Mirrors
 // sdk/node/src/crypto.ts; spec/vectors.json keeps the two in step.
 
-import { createHash, createHmac, createPublicKey, randomBytes, timingSafeEqual, verify } from "node:crypto";
+import { createHash, createHmac, createPublicKey, randomBytes, timingSafeEqual, verify, type KeyObject } from "node:crypto";
 
 export const ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
 export const HASH_RE = /^[0-9a-f]{64}$/;
@@ -41,17 +41,19 @@ export function webhookSignature(secret: string, timestamp: number, rawBody: str
   return createHmac("sha256", secret).update(`${timestamp}.${rawBody}`, "utf8").digest("hex");
 }
 
-/** True for a valid P-256 uncompressed point (b64url), the form devices register. */
-export function validSigningKey(key: unknown): boolean {
+/** The P-256 public key for an uncompressed point (b64url), or null when it isn't one. */
+function p256Public(key: unknown): KeyObject | null {
   const point = fromB64url(key);
-  if (!point || point.length !== 65 || point[0] !== 0x04) return false;
+  if (!point || point.length !== 65 || point[0] !== 0x04) return null;
   try {
-    createPublicKey({ key: { kty: "EC", crv: "P-256", x: b64url(point.subarray(1, 33)), y: b64url(point.subarray(33)) }, format: "jwk" });
-    return true;
+    return createPublicKey({ key: { kty: "EC", crv: "P-256", x: b64url(point.subarray(1, 33)), y: b64url(point.subarray(33)) }, format: "jwk" });
   } catch {
-    return false;
+    return null;
   }
 }
+
+/** True for a valid P-256 uncompressed point (b64url), the form devices register. */
+export const validSigningKey = (key: unknown): boolean => p256Public(key) !== null;
 
 export function validEncryptionKey(key: unknown): boolean {
   const raw = fromB64url(key);
@@ -82,10 +84,9 @@ export function decisionStatement(d: Decision): string | null {
 export function verifyDecision(d: Decision, signature: unknown, signingKey: string): boolean {
   const statement = decisionStatement(d);
   const sig = fromB64url(signature);
-  const point = fromB64url(signingKey);
-  if (!statement || !sig || !sig.length || !point || point.length !== 65) return false;
+  const key = p256Public(signingKey);
+  if (!statement || !sig || !sig.length || !key) return false;
   try {
-    const key = createPublicKey({ key: { kty: "EC", crv: "P-256", x: b64url(point.subarray(1, 33)), y: b64url(point.subarray(33)) }, format: "jwk" });
     return verify("sha256", Buffer.from(statement, "utf8"), { key, dsaEncoding: "der" }, sig);
   } catch {
     return false;
