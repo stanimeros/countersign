@@ -1,0 +1,10 @@
+node_modules/
+lib/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+server/.firebase/
+server/*-debug.log
+server/ui-debug.log

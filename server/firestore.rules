@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Countersign: the app reads its owner's own data; every write goes through
+// Cloud Functions (Admin SDK), so clients write nothing. Request payloads are
+// ciphertext only the owner's devices can open; approvals are safe because
+// tools verify device signatures, not because these rules are secret.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid}/devices/{deviceId} {
+      allow read: if owner(uid);
+    }
+
+    match /integrations/{id} {
+      allow read: if owner(resource.data.uid);
+    }
+
+    match /requests/{id} {
+      allow read: if owner(resource.data.uid);
+    }
+
+    // integrationSecrets, blobs, users/{uid} and anything else: server only.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
