@@ -84,14 +84,24 @@ class DeviceStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Makes fresh keys and registers them as a new device.
-  Future<void> setUp({required String name, String? fcmToken}) async {
+  /// Makes fresh keys and registers them as a new device, reporting each stage
+  /// (0 signing key, 1 encryption key, 2 registration). The device is saved but
+  /// not active until [activate], so a setup screen can show its finish first.
+  Future<Device> setUp({required String name, String? fcmToken, void Function(int stage)? onStage}) async {
     final uid = FirebaseAuth.instance.currentUser!.uid;
+    onStage?.call(0);
     final signingKey = b64url(await Enclave.create());
+    onStage?.call(1);
     final encryption = await EncryptionKey.generate();
+    onStage?.call(2);
     final id = await Api.registerDevice(name: name, signingKey: signingKey, encryptionKey: b64url(encryption.publicKey), fcmToken: fcmToken);
     final device = Device(uid: uid, id: id, name: name, signingKey: signingKey, encryption: encryption, fcmToken: fcmToken);
     await _storage.write(key: _key, value: jsonEncode(device._toJson()));
+    return device;
+  }
+
+  /// Makes a device from [setUp] the active one.
+  void activate(Device device) {
     _device = device;
     notifyListeners();
   }

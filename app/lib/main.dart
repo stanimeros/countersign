@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'firebase_options.dart';
 import 'src/device.dart';
 import 'src/history.dart';
+import 'src/motion.dart';
 import 'src/push.dart';
 import 'src/screens/home.dart';
 import 'src/screens/setup.dart';
@@ -41,17 +42,18 @@ class _Root extends StatefulWidget {
 }
 
 class _RootState extends State<_Root> {
+  final _auth = FirebaseAuth.instance.authStateChanges();
   String? _loadedFor;
 
   @override
   Widget build(BuildContext context) => StreamBuilder<User?>(
-        stream: FirebaseAuth.instance.authStateChanges(),
+        stream: _auth,
         builder: (context, auth) {
           if (auth.connectionState == ConnectionState.waiting) return const _Splash();
           final user = auth.data;
           if (user == null) {
             _loadedFor = null;
-            return const SignInScreen();
+            return const StepSwitcher(child: SignInScreen(key: ValueKey('signin')));
           }
           if (_loadedFor != user.uid) {
             _loadedFor = user.uid;
@@ -62,7 +64,7 @@ class _RootState extends State<_Root> {
             builder: (context, _) {
               final store = DeviceStore.instance;
               if (!store.loaded || (store.device != null && store.device!.uid != user.uid)) return const _Splash();
-              return store.device == null ? const SetupScreen() : const HomeScreen();
+              return StepSwitcher(child: store.device == null ? const SetupScreen(key: ValueKey('setup')) : const HomeScreen(key: ValueKey('home')));
             },
           );
         },
@@ -72,5 +74,5 @@ class _RootState extends State<_Root> {
 class _Splash extends StatelessWidget {
   const _Splash();
   @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: CircularProgressIndicator()));
+  Widget build(BuildContext context) => const FxSplash();
 }

@@ -22,7 +22,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test \"tests/*.test.ts\"",
-    "vectors": "node scripts/gen-vectors.ts > ../../spec/vectors.json"
+    "vectors": "node scripts/gen-vectors.ts > ../../spec/vectors.json",
+    "try": "node scripts/try.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

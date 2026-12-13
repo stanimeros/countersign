@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'errors.dart';
+import 'motion.dart';
 import 'theme.dart';
 
 String ago(DateTime t) {
@@ -49,29 +50,10 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-void toast(BuildContext context, String message) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+void toast(BuildContext context, String message) => fxToast(context, message);
 
 /// Shows [error] in plain words; says nothing when the user simply cancelled.
 void showError(BuildContext context, Object error) {
   final message = friendlyError(error);
-  if (message != null && context.mounted) toast(context, message);
+  if (message != null && context.mounted) fxToast(context, message, color: C.deny);
 }
-
-Future<bool> confirm(BuildContext context, {required String title, required String body, required String action, bool destructive = false}) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            style: destructive ? TextButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.error) : null,
-            child: Text(action),
-          ),
-        ],
-      ),
-    ) ??
-    false;

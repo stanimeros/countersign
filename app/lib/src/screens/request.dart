@@ -1,13 +1,16 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../api.dart';
 import '../crypto.dart';
 import '../device.dart';
 import '../errors.dart';
 import '../history.dart';
+import '../motion.dart';
 import '../requests.dart';
 import '../theme.dart';
 import '../ui.dart';
+import 'flow.dart';
 
 /// One request: decrypt it, check it against its content hash, show it, and sign a decision.
 class RequestScreen extends StatefulWidget {
@@ -61,8 +64,24 @@ class _RequestScreenState extends State<RequestScreen> {
       final status = await Api.decide(doc.id, deviceId: _device.id, decision: decision, decidedAt: decidedAt, signature: signature);
       await History.instance.put(entry.decided(status, DateTime.parse(decidedAt)));
       if (!mounted) return;
-      toast(context, approve ? 'Approved. ${doc.integrationName} can go ahead.' : 'Declined.');
-      Navigator.pop(context);
+      swap(
+        context,
+        approve
+            ? ResultScreen(
+                label: 'countersigned',
+                title: '${doc.integrationName} can go ahead.',
+                body: 'Signed in the Secure Enclave and sent. ${doc.integrationName} checks the signature against your pinned key before it acts.',
+                icon: PhosphorIconsFill.sealCheck,
+                detail: 'SIG  ${signature.substring(0, 24)}…\nSHA256  ${doc.contentHash.substring(0, 24)}…',
+              )
+            : ResultScreen(
+                label: 'declined',
+                title: "It won't happen.",
+                body: '${doc.integrationName} gets your signed no and stops.',
+                icon: PhosphorIconsLight.prohibit,
+                color: C.deny,
+              ),
+      );
     } catch (e) {
       if (mounted) showError(context, e);
     } finally {
@@ -73,13 +92,13 @@ class _RequestScreenState extends State<RequestScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Label('incoming request')),
+      appBar: AppBar(title: const Label('incoming request'), leading: IconButton(icon: const Icon(PhosphorIconsLight.caretLeft, size: 18, color: C.muted), onPressed: () => Navigator.pop(context))),
       body: StreamBuilder(
         stream: _stream,
         builder: (context, snap) {
           final saved = History.instance[widget.requestId];
           if (snap.hasError && saved == null) return _Message(friendlyError(snap.error!) ?? '');
-          if (!snap.hasData && !snap.hasError) return const Center(child: CircularProgressIndicator());
+          if (!snap.hasData && !snap.hasError) return const Center(child: Loader(size: 28));
           final data = snap.data?.data();
           if (data == null) {
             // Gone from the server (deleted 30 days after expiry): show what this phone kept.
@@ -116,7 +135,7 @@ class _RequestScreenState extends State<RequestScreen> {
                   warning: _trustProblem(opened.error!),
                 );
               }
-              if (!opened.hasData) return const Center(child: CircularProgressIndicator());
+              if (!opened.hasData) return const SizedBox.shrink();
               final entry = opened.data!;
               return _Body(
                 integrationName: doc.integrationName,
@@ -194,7 +213,7 @@ class _Body extends StatelessWidget {
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-              children: [
+              children: cascade([
                 Row(children: [
                   Expanded(child: Label(integrationName, color: C.signal)),
                   StatusChip(status),
@@ -210,7 +229,7 @@ class _Body extends StatelessWidget {
                 if (verified) ...[
                   const SizedBox(height: 14),
                   Row(children: [
-                    const Icon(Icons.verified_outlined, size: 14, color: C.approve),
+                    const Icon(PhosphorIconsLight.sealCheck, size: 14, color: C.approve),
                     const SizedBox(width: 8),
                     Label('decrypted on device · hash verified', color: C.approve.withValues(alpha: 0.9)),
                   ]),
@@ -220,7 +239,7 @@ class _Body extends StatelessWidget {
                   Panel(
                     borderColor: C.deny.withValues(alpha: 0.5),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Icon(Icons.gpp_bad_outlined, color: C.deny, size: 20),
+                      const Icon(PhosphorIconsLight.shieldWarning, color: C.deny, size: 20),
                       const SizedBox(width: 12),
                       Expanded(child: Text(warning!, style: const TextStyle(color: C.deny, height: 1.4))),
                     ]),
@@ -239,10 +258,10 @@ class _Body extends StatelessWidget {
                       Expanded(child: Text(v, style: monoStyle(size: 11, color: C.text.withValues(alpha: 0.6), spacing: 0.4))),
                     ]),
                   ),
-              ],
+              ]),
             ),
           ),
-          ?actions,
+          if (actions != null) Reveal(index: 6, child: actions!),
         ],
       ),
     );
@@ -261,29 +280,18 @@ class _Actions extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
       decoration: const BoxDecoration(border: Border(top: BorderSide(color: C.line, width: 0.5))),
       child: Column(children: [
-        SizedBox(
-          width: double.infinity,
-          height: 58,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: idle ? [BoxShadow(color: C.signal.withValues(alpha: 0.25), blurRadius: 24)] : null,
-            ),
-            child: FilledButton.icon(
-              onPressed: idle ? () => onDecide('approve') : null,
-              icon: busy == 'approve'
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.face_unlock_outlined),
-              label: const Text('Countersign'),
-            ),
-          ),
+        SlideToConfirm(
+          label: 'Slide to countersign',
+          busy: busy == 'approve',
+          enabled: idle || busy == 'approve',
+          onConfirmed: () => onDecide('approve'),
         ),
         const SizedBox(height: 6),
         TextButton(
           onPressed: idle ? () => onDecide('deny') : null,
           style: TextButton.styleFrom(foregroundColor: C.muted),
           child: busy == 'deny'
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const Loader(size: 16)
               : const Text('Decline'),
         ),
       ]),

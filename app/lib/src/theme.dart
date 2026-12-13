@@ -3,6 +3,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'motion.dart';
+
 abstract final class C {
   static const bg = Color(0xFF05070A);
   static const surface = Color(0xFF0B0E13);
@@ -124,6 +126,11 @@ ThemeData buildTheme() {
       ),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(color: C.signal),
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.iOS: FxPageTransitions(),
+      TargetPlatform.android: FxPageTransitions(),
+      TargetPlatform.macOS: FxPageTransitions(),
+    }),
   );
 }
 
