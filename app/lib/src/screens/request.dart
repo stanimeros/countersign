@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../api.dart';
 import '../crypto.dart';
@@ -11,6 +10,7 @@ import '../requests.dart';
 import '../theme.dart';
 import '../ui.dart';
 import 'flow.dart';
+import '../icons.dart';
 
 /// One request: decrypt it, check it against its content hash, show it, and sign a decision.
 class RequestScreen extends StatefulWidget {
@@ -71,14 +71,14 @@ class _RequestScreenState extends State<RequestScreen> {
                 label: 'countersigned',
                 title: '${doc.integrationName} can go ahead.',
                 body: 'Signed in the Secure Enclave and sent. ${doc.integrationName} checks the signature against your pinned key before it acts.',
-                icon: PhosphorIconsFill.sealCheck,
+                icon: Ph.sealCheckFill,
                 detail: 'SIG  ${signature.substring(0, 24)}…\nSHA256  ${doc.contentHash.substring(0, 24)}…',
               )
             : ResultScreen(
                 label: 'declined',
                 title: "It won't happen.",
                 body: '${doc.integrationName} gets your signed no and stops.',
-                icon: PhosphorIconsLight.prohibit,
+                icon: Ph.prohibit,
                 color: C.deny,
               ),
       );
@@ -92,7 +92,7 @@ class _RequestScreenState extends State<RequestScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Label('incoming request'), leading: IconButton(icon: const Icon(PhosphorIconsLight.caretLeft, size: 18, color: C.muted), onPressed: () => Navigator.pop(context))),
+      appBar: AppBar(title: const Label('incoming request'), leading: IconButton(icon: const Icon(Ph.caretLeft, size: 18, color: C.muted), onPressed: () => Navigator.pop(context))),
       body: StreamBuilder(
         stream: _stream,
         builder: (context, snap) {
@@ -229,7 +229,7 @@ class _Body extends StatelessWidget {
                 if (verified) ...[
                   const SizedBox(height: 14),
                   Row(children: [
-                    const Icon(PhosphorIconsLight.sealCheck, size: 14, color: C.approve),
+                    const Icon(Ph.sealCheck, size: 14, color: C.approve),
                     const SizedBox(width: 8),
                     Label('decrypted on device · hash verified', color: C.approve.withValues(alpha: 0.9)),
                   ]),
@@ -239,7 +239,7 @@ class _Body extends StatelessWidget {
                   Panel(
                     borderColor: C.deny.withValues(alpha: 0.5),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Icon(PhosphorIconsLight.shieldWarning, color: C.deny, size: 20),
+                      const Icon(Ph.shieldWarning, color: C.deny, size: 20),
                       const SizedBox(width: 12),
                       Expanded(child: Text(warning!, style: const TextStyle(color: C.deny, height: 1.4))),
                     ]),

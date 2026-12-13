@@ -1,7 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../crypto.dart';
 import '../device.dart';
@@ -10,6 +9,7 @@ import '../motion.dart';
 import '../push.dart';
 import '../theme.dart';
 import 'flow.dart';
+import '../icons.dart';
 
 /// First run on this phone (or after a reset): explain, name, forge the keys, enter.
 class SetupScreen extends StatefulWidget {
@@ -106,28 +106,28 @@ class _SetupScreenState extends State<SetupScreen> {
 
   Widget _page(bool busy) => switch (_step) {
         0 => StepBody(
-            visual: const StepGlyph(PhosphorIconsLight.fingerprint, size: 190),
+            visual: const StepGlyph(Ph.fingerprint, size: 190),
             label: 'step 01 · you',
             title: 'This phone becomes your signature.',
             body: "Your agents will ask before they act. You'll see exactly what they want to do, and only your face on this phone can say yes.",
             actions: [FxButton(label: 'Begin', onPressed: _next)],
           ),
         1 => StepBody(
-            visual: const StepGlyph(PhosphorIconsLight.cpu),
+            visual: const StepGlyph(Ph.cpu),
             label: 'step 02 · signing key',
             title: 'A key that never leaves the chip.',
             body: 'It is forged inside the Secure Enclave and unlocks only with Face ID. Every approval is signed with it, so nobody, not even our server, can fake your yes.',
             actions: [FxButton(label: 'Next', onPressed: _next)],
           ),
         2 => StepBody(
-            visual: const StepGlyph(PhosphorIconsLight.lockSimple),
+            visual: const StepGlyph(Ph.lockSimple),
             label: 'step 03 · encryption key',
             title: 'Requests are sealed to this phone.',
             body: 'Tools encrypt what they want to do to this key. The server only relays ciphertext. It never sees the email, the amount or the recipient.',
             actions: [FxButton(label: 'Next', onPressed: _next)],
           ),
         3 => StepBody(
-            visual: const StepGlyph(PhosphorIconsLight.deviceMobile, size: 150),
+            visual: const StepGlyph(Ph.deviceMobile, size: 150),
             label: 'step 04 · identity',
             title: 'Name this device.',
             body: "Tools see this name. Next, iOS will ask to allow notifications, so a request reaches you the moment it's sent.",
@@ -140,24 +140,24 @@ class _SetupScreenState extends State<SetupScreen> {
               onSubmitted: (_) => _forge(),
               decoration: const InputDecoration(labelText: 'DEVICE NAME'),
             ),
-            actions: [FxButton(label: 'Forge my keys', icon: PhosphorIconsLight.lightning, onPressed: _forge)],
+            actions: [FxButton(label: 'Forge my keys', icon: Ph.lightning, onPressed: _forge)],
           ),
         4 => _forge4(busy),
         _ => StepBody(
-            visual: const Burst(color: C.approve, child: Icon(PhosphorIconsFill.sealCheck, size: 58, color: C.approve, shadows: [Shadow(color: C.approve, blurRadius: 24)])),
+            visual: const Burst(color: C.approve, child: Icon(Ph.sealCheckFill, size: 58, color: C.approve, shadows: [Shadow(color: C.approve, blurRadius: 24)])),
             label: 'online',
             labelColor: C.approve,
             title: 'You are the signature now.',
             body: 'Add an integration, put its connection string in your tool, and its requests arrive here.',
             extra: _fingerprint == null ? null : Text('KEY  $_fingerprint', style: monoStyle(size: 11, color: C.muted, spacing: 1.4)),
-            actions: [FxButton(label: 'Enter', icon: PhosphorIconsLight.arrowRight, onPressed: _enter)],
+            actions: [FxButton(label: 'Enter', icon: Ph.arrowRight, onPressed: _enter)],
           ),
       };
 
   Widget _forge4(bool busy) {
     final failed = _error != null;
     return StepBody(
-      visual: failed ? const StepGlyph(PhosphorIconsLight.warningCircle, color: C.deny, size: 150) : const PulseRings(size: 170, child: Icon(PhosphorIconsLight.key, size: 34, color: C.signal)),
+      visual: failed ? const StepGlyph(Ph.warningCircle, color: C.deny, size: 150) : const PulseRings(size: 170, child: Icon(Ph.key, size: 34, color: C.signal)),
       label: failed ? 'interrupted' : 'step 05 · forging',
       labelColor: failed ? C.deny : C.signal,
       title: failed ? "Setup didn't finish." : 'Forging your keys…',
@@ -217,8 +217,8 @@ class _ForgeRow extends StatelessWidget {
               transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
               child: switch (stage) {
                 _Stage.working => const Loader(key: ValueKey('w'), size: 18),
-                _Stage.done => const Icon(PhosphorIconsLight.check, key: ValueKey('d'), size: 20, color: C.approve),
-                _Stage.failed => const Icon(PhosphorIconsLight.x, key: ValueKey('f'), size: 20, color: C.deny),
+                _Stage.done => const Icon(Ph.check, key: ValueKey('d'), size: 20, color: C.approve),
+                _Stage.failed => const Icon(Ph.x, key: ValueKey('f'), size: 20, color: C.deny),
                 _Stage.waiting => Center(key: const ValueKey('x'), child: SignalDot(color: color, size: 5)),
               },
             ),

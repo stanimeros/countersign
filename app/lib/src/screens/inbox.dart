@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../device.dart';
 import '../errors.dart';
@@ -10,6 +9,7 @@ import '../theme.dart';
 import '../ui.dart';
 import 'flow.dart';
 import 'request.dart';
+import '../icons.dart';
 
 class InboxScreen extends StatefulWidget {
   const InboxScreen({super.key});
@@ -37,12 +37,12 @@ class _InboxScreenState extends State<InboxScreen> {
               final done = items.where((i) => i.status != 'pending').toList();
               final Widget body;
               if (snap.hasError && !snap.hasData) {
-                body = _Empty(icon: PhosphorIconsLight.cloudSlash, title: 'Signal lost.', text: friendlyError(snap.error!) ?? '', color: C.deny);
+                body = _Empty(icon: Ph.cloudSlash, title: 'Signal lost.', text: friendlyError(snap.error!) ?? '', color: C.deny);
               } else if (!snap.hasData) {
                 body = const Center(child: Loader(size: 28));
               } else if (items.isEmpty) {
                 body = const _Empty(
-                  icon: PhosphorIconsLight.broadcast,
+                  icon: Ph.broadcast,
                   title: 'Listening.',
                   text: 'Nothing to sign yet. Add an integration, put its connection string in your tool, and its requests land here.',
                 );
@@ -118,7 +118,7 @@ class _Tile extends StatelessWidget {
             ]),
           ),
           const SizedBox(width: 10),
-          Icon(PhosphorIconsLight.caretRight, color: pending ? C.signal : C.line),
+          Icon(Ph.caretRight, color: pending ? C.signal : C.line),
         ]),
       ),
     );

@@ -7,9 +7,9 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'theme.dart';
+import 'icons.dart';
 
 const fxFast = Duration(milliseconds: 260);
 const fxMedium = Duration(milliseconds: 520);
@@ -677,7 +677,7 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
 /// Slide to sign: drag the knob to the end of the track. Lets go early and it
 /// springs back. Reaching the end fires [onConfirmed] (which then asks Face ID).
 class SlideToConfirm extends StatefulWidget {
-  const SlideToConfirm({super.key, required this.label, required this.onConfirmed, this.busy = false, this.enabled = true, this.color = C.signal, this.icon = PhosphorIconsLight.arrowRight});
+  const SlideToConfirm({super.key, required this.label, required this.onConfirmed, this.busy = false, this.enabled = true, this.color = C.signal, this.icon = Ph.arrowRight});
   final String label;
   final VoidCallback onConfirmed;
   final bool busy;
@@ -787,7 +787,7 @@ class _SlideToConfirmState extends State<SlideToConfirm> with SingleTickerProvid
                     child: Center(
                       child: widget.busy
                           ? const Loader(size: 20, color: C.bg)
-                          : Icon(_x >= 1 ? PhosphorIconsLight.scanSmiley : widget.icon, color: C.bg, size: 24),
+                          : Icon(_x >= 1 ? Ph.scanSmiley : widget.icon, color: C.bg, size: 24),
                     ),
                   ),
                 ),
@@ -818,7 +818,7 @@ class StepBar extends StatelessWidget {
             child: AnimatedOpacity(
               opacity: onBack == null ? 0 : 1,
               duration: fxFast,
-              child: IconButton(onPressed: onBack, icon: const Icon(PhosphorIconsLight.caretLeft, size: 18, color: C.muted), padding: EdgeInsets.zero),
+              child: IconButton(onPressed: onBack, icon: const Icon(Ph.caretLeft, size: 18, color: C.muted), padding: EdgeInsets.zero),
             ),
           ),
           Expanded(

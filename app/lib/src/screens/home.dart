@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../motion.dart';
 import '../theme.dart';
@@ -12,6 +11,7 @@ import 'inbox.dart';
 import 'integrations.dart';
 import 'request.dart';
 import 'settings.dart';
+import '../icons.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -46,9 +46,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   static const _tabs = [
-    (PhosphorIconsLight.tray, PhosphorIconsFill.tray, 'Requests'),
-    (PhosphorIconsLight.link, PhosphorIconsFill.link, 'Integrations'),
-    (PhosphorIconsLight.faders, PhosphorIconsFill.faders, 'Settings'),
+    (Ph.tray, Ph.trayFill, 'Requests'),
+    (Ph.link, Ph.linkFill, 'Integrations'),
+    (Ph.faders, Ph.fadersFill, 'Settings'),
   ];
 
   @override

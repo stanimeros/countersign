@@ -2,11 +2,11 @@
 // a hold-to-confirm screen and a result screen.
 
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../motion.dart';
 import '../theme.dart';
 import '../ui.dart';
+import '../icons.dart';
 
 /// One explained step: a visual, a label, a decoding title, a body, then actions at the bottom.
 class StepBody extends StatelessWidget {
@@ -70,7 +70,7 @@ class ConfirmScreen extends StatefulWidget {
     required this.body,
     required this.holdLabel,
     required this.action,
-    this.icon = PhosphorIconsLight.warning,
+    this.icon = Ph.warning,
     this.color = C.deny,
     this.done,
     this.toRoot = false,
@@ -121,7 +121,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Row(children: [
-                  IconButton(onPressed: _busy ? null : () => Navigator.pop(context, false), icon: const Icon(PhosphorIconsLight.x, color: C.muted)),
+                  IconButton(onPressed: _busy ? null : () => Navigator.pop(context, false), icon: const Icon(Ph.x, color: C.muted)),
                 ]),
               ),
               Expanded(
@@ -146,7 +146,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
 
 /// The outcome of something that just happened: a burst, a decoded headline, and on.
 class ResultScreen extends StatelessWidget {
-  const ResultScreen({super.key, required this.label, required this.title, this.body, this.icon = PhosphorIconsLight.check, this.color = C.approve, this.detail, this.button = 'Done', this.onDone});
+  const ResultScreen({super.key, required this.label, required this.title, this.body, this.icon = Ph.check, this.color = C.approve, this.detail, this.button = 'Done', this.onDone});
   final String label;
   final String title;
   final String? body;

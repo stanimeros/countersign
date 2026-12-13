@@ -1,6 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../crypto.dart';
 import '../device.dart';
@@ -8,6 +7,7 @@ import '../history.dart';
 import '../motion.dart';
 import '../theme.dart';
 import 'flow.dart';
+import '../icons.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -33,7 +33,7 @@ class SettingsScreen extends StatelessWidget {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.signal.withValues(alpha: 0.5)), color: C.signal.withValues(alpha: 0.06)),
-                        child: const Icon(PhosphorIconsLight.deviceMobile, size: 18, color: C.signal),
+                        child: const Icon(Ph.deviceMobile, size: 18, color: C.signal),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -56,7 +56,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               const Padding(padding: EdgeInsets.fromLTRB(20, 26, 20, 10), child: Label('actions')),
               _Action(
-                icon: PhosphorIconsLight.clockCounterClockwise,
+                icon: Ph.clockCounterClockwise,
                 title: 'Clear history',
                 caption: 'titles kept on this phone',
                 onTap: () => go(
@@ -66,14 +66,14 @@ class SettingsScreen extends StatelessWidget {
                     title: 'Forget what you signed?',
                     body: "This removes the titles and descriptions kept on this phone. The server already deleted them, so they can't come back.",
                     holdLabel: 'Hold to clear',
-                    icon: PhosphorIconsLight.clockCounterClockwise,
+                    icon: Ph.clockCounterClockwise,
                     action: History.instance.clear,
-                    done: const ResultScreen(label: 'cleared', title: 'History wiped.', icon: PhosphorIconsLight.trash, color: C.signal),
+                    done: const ResultScreen(label: 'cleared', title: 'History wiped.', icon: Ph.trash, color: C.signal),
                   ),
                 ),
               ),
               _Action(
-                icon: PhosphorIconsLight.trash,
+                icon: Ph.trash,
                 title: 'Reset this device',
                 caption: 'new keys · re-add integrations',
                 color: C.deny,
@@ -84,14 +84,14 @@ class SettingsScreen extends StatelessWidget {
                     title: 'Destroy this phone\'s keys?',
                     body: 'The signing and encryption keys are deleted. Every integration pinned to this phone stops working until you connect it again. Do this if Face ID changed.',
                     holdLabel: 'Hold to destroy keys',
-                    icon: PhosphorIconsLight.trash,
+                    icon: Ph.trash,
                     toRoot: true,
                     action: DeviceStore.instance.reset,
                   ),
                 ),
               ),
               _Action(
-                icon: PhosphorIconsLight.signOut,
+                icon: Ph.signOut,
                 title: 'Sign out',
                 caption: 'keys stay on this phone',
                 onTap: () => go(
@@ -101,7 +101,7 @@ class SettingsScreen extends StatelessWidget {
                     title: 'Step away?',
                     body: "This phone's keys stay put, so signing back in picks up where you left off.",
                     holdLabel: 'Hold to sign out',
-                    icon: PhosphorIconsLight.signOut,
+                    icon: Ph.signOut,
                     color: C.signal,
                     toRoot: true,
                     action: FirebaseAuth.instance.signOut,
@@ -161,7 +161,7 @@ class _Action extends StatelessWidget {
                 Text(caption.toUpperCase(), style: monoStyle(size: 9.5, spacing: 1.2)),
               ]),
             ),
-            const Icon(PhosphorIconsLight.caretRight, color: C.line),
+            const Icon(Ph.caretRight, color: C.line),
           ]),
         ),
       );
