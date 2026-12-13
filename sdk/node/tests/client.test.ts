@@ -49,12 +49,12 @@ test("a request is end-to-end encrypted: the server sees no content", async () =
   const sent = await cs.request({
     title: "Email Maria at Acme the March invoice",
     description: "To: maria@acme.gr\nDear Maria, please find the invoice attached.",
-    hint: "HQ wants to email a client",
+    hint: "Mailer wants to email a client",
   });
   const stored = server.requests.get(sent.id);
   const wire = JSON.stringify(stored);
   for (const secret of ["Acme", "maria@acme.gr", "Dear Maria"]) assert.ok(!wire.includes(secret), `server saw ${secret}`);
-  assert.equal(stored.hint, "HQ wants to email a client");
+  assert.equal(stored.hint, "Mailer wants to email a client");
 
   // The phone opens it and gets exactly what was sent.
   const payload = device.open(stored.keys[device.id], stored.payload, sent.contentHash);

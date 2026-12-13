@@ -38,7 +38,7 @@ async function call(token: string, method: string, path: string, body?: unknown)
 }
 
 /** A user with a registered phone and one integration; returns the tool's SDK client. */
-async function setup(name = "HQ") {
+async function setup(name = "Mailer") {
   const token = await signUp();
   const device = new FakeDevice();
   const reg = await call(token, "POST", "/v1/devices", { name: "iPhone", signingKey: device.signingKey, encryptionKey: device.encryptionKey, fcmToken: "fake-token" });
@@ -92,7 +92,7 @@ test("approve: encrypted at rest, signed on the phone, verified by the tool, web
   const sent = await cs.request({
     title: "Email Maria at Acme the March invoice",
     description: "To: maria@acme.gr\nDear Maria, the invoice is attached.",
-    hint: "HQ wants to email a client",
+    hint: "Mailer wants to email a client",
     callbackUrl,
   });
 
