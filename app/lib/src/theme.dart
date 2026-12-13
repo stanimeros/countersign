@@ -41,14 +41,12 @@ ThemeData buildTheme() {
     outlineVariant: C.line,
   );
   final border = OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.line));
-  final pill = RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
   return ThemeData(
     colorScheme: scheme,
     scaffoldBackgroundColor: C.bg,
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.white.withValues(alpha: 0.03),
     dividerColor: C.line,
-    dividerTheme: const DividerThemeData(color: C.line, thickness: 0.5, space: 1),
     appBarTheme: const AppBarTheme(
       backgroundColor: C.bg,
       surfaceTintColor: Colors.transparent,
@@ -60,38 +58,10 @@ ThemeData buildTheme() {
     textTheme: const TextTheme(
       headlineLarge: TextStyle(fontSize: 40, fontWeight: FontWeight.w600, letterSpacing: -1.4, color: C.text),
       headlineSmall: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.6, height: 1.2, color: C.text),
-      titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: C.text),
       bodyMedium: TextStyle(fontSize: 15, height: 1.45, color: C.text),
       bodySmall: TextStyle(fontSize: 13, color: C.muted),
     ),
-    listTileTheme: const ListTileThemeData(
-      iconColor: C.muted,
-      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-      titleTextStyle: TextStyle(fontSize: 16, color: C.text, fontWeight: FontWeight.w500),
-      subtitleTextStyle: TextStyle(fontFamily: mono, fontSize: 11, color: C.muted, letterSpacing: 0.6),
-    ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: C.signal,
-        foregroundColor: C.bg,
-        disabledBackgroundColor: C.raised,
-        shape: pill,
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: 0.2),
-      ),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(foregroundColor: C.text, side: const BorderSide(color: C.line), shape: pill),
-    ),
     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: C.signal)),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: C.signal,
-      foregroundColor: C.bg,
-      elevation: 0,
-      focusElevation: 0,
-      hoverElevation: 0,
-      highlightElevation: 0,
-      shape: pill,
-    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: C.surface,
@@ -102,30 +72,6 @@ ThemeData buildTheme() {
       floatingLabelStyle: monoStyle(size: 12, color: C.signal),
       counterStyle: monoStyle(size: 10),
     ),
-    dialogTheme: DialogThemeData(
-      backgroundColor: C.surface,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: C.line)),
-    ),
-    snackBarTheme: SnackBarThemeData(
-      backgroundColor: C.raised,
-      contentTextStyle: const TextStyle(color: C.text, fontSize: 14),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: C.line)),
-      elevation: 0,
-    ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: C.bg,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      height: 64,
-      indicatorColor: Colors.transparent,
-      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? C.signal : C.muted, size: 22)),
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (s) => monoStyle(size: 10, color: s.contains(WidgetState.selected) ? C.signal : C.muted, spacing: 1.4),
-      ),
-    ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: C.signal),
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
       TargetPlatform.iOS: FxPageTransitions(),
       TargetPlatform.android: FxPageTransitions(),

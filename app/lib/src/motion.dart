@@ -540,17 +540,16 @@ class FxSplash extends StatelessWidget {
 // Buttons
 // ---------------------------------------------------------------------------
 
-enum FxTone { signal, danger, ghost, light }
+enum FxTone { signal, ghost, light }
 
 /// The primary action: a pill with a light sweep, a press squash and a busy state.
 class FxButton extends StatefulWidget {
-  const FxButton({super.key, required this.label, this.onPressed, this.icon, this.busy = false, this.tone = FxTone.signal, this.glow = true});
+  const FxButton({super.key, required this.label, this.onPressed, this.icon, this.busy = false, this.tone = FxTone.signal});
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool busy;
   final FxTone tone;
-  final bool glow;
 
   @override
   State<FxButton> createState() => _FxButtonState();
@@ -579,7 +578,6 @@ class _FxButtonState extends State<FxButton> with SingleTickerProviderStateMixin
     final enabled = widget.onPressed != null && !widget.busy;
     final (bg, fg, border) = switch (widget.tone) {
       FxTone.signal => (C.signal, C.bg, C.signal),
-      FxTone.danger => (C.deny, C.bg, C.deny),
       FxTone.light => (C.text, C.bg, C.text),
       FxTone.ghost => (Colors.transparent, C.text, C.line),
     };
@@ -606,7 +604,7 @@ class _FxButtonState extends State<FxButton> with SingleTickerProviderStateMixin
               color: bg,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: border, width: solid ? 0 : 0.8),
-              boxShadow: solid && widget.glow && enabled ? [BoxShadow(color: bg.withValues(alpha: 0.28), blurRadius: 26)] : null,
+              boxShadow: solid && enabled ? [BoxShadow(color: bg.withValues(alpha: 0.28), blurRadius: 26)] : null,
             ),
             clipBehavior: Clip.antiAlias,
             child: Stack(fit: StackFit.expand, children: [

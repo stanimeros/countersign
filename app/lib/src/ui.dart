@@ -50,8 +50,6 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-void toast(BuildContext context, String message) => fxToast(context, message);
-
 /// Shows [error] in plain words; says nothing when the user simply cancelled.
 void showError(BuildContext context, Object error) {
   final message = friendlyError(error);
