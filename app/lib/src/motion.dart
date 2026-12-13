@@ -192,31 +192,95 @@ class _DecodeTextState extends State<DecodeText> with SingleTickerProviderStateM
       builder: (context, _) {
         final chars = widget.text.characters.toList();
         if (_c.value >= 1) return Text(widget.text, style: style, textAlign: widget.textAlign, maxLines: widget.maxLines, overflow: widget.maxLines == null ? null : TextOverflow.ellipsis);
+        // The text always holds the real characters (the band and the rest kept
+        // invisible), so line breaks are final from the first frame. The scramble is
+        // painted on top, one random glyph inside each band character's own box.
         const trail = 6;
         final head = _c.value * (chars.length + trail);
-        final done = StringBuffer(), scramble = StringBuffer(), hidden = StringBuffer();
+        final done = StringBuffer(), band = StringBuffer(), hidden = StringBuffer();
         for (var i = 0; i < chars.length; i++) {
-          final ch = chars[i];
-          if (i < head - trail) {
-            done.write(ch);
-          } else if (i < head) {
-            scramble.write(ch.trim().isEmpty ? ch : _glyphs[_rand.nextInt(_glyphs.length)]);
-          } else {
-            hidden.write(ch);
-          }
+          (i < head - trail ? done : (i < head ? band : hidden)).write(chars[i]);
         }
-        return Text.rich(
-          TextSpan(style: style, children: [
-            TextSpan(text: done.toString()),
-            TextSpan(text: scramble.toString(), style: TextStyle(color: C.signal, fontFamily: mono, fontWeight: FontWeight.w400)),
-            TextSpan(text: hidden.toString(), style: const TextStyle(color: Colors.transparent)),
-          ]),
-          textAlign: widget.textAlign,
-          maxLines: widget.maxLines,
+        const clear = TextStyle(color: Colors.transparent);
+        final span = TextSpan(style: style, children: [
+          TextSpan(text: done.toString()),
+          TextSpan(text: band.toString(), style: clear),
+          TextSpan(text: hidden.toString(), style: clear),
+        ]);
+        final bandChars = band.toString().characters.toList();
+        return CustomPaint(
+          foregroundPainter: _ScramblePainter(
+            span: span,
+            style: style,
+            from: done.length,
+            band: bandChars,
+            glyphs: [for (final ch in bandChars) ch.trim().isEmpty ? ch : _glyphs[_rand.nextInt(_glyphs.length)]],
+            textAlign: widget.textAlign ?? TextAlign.start,
+            maxLines: widget.maxLines,
+            textScaler: MediaQuery.textScalerOf(context),
+            direction: Directionality.of(context),
+          ),
+          child: Text.rich(span, textAlign: widget.textAlign, maxLines: widget.maxLines),
         );
       },
     );
   }
+}
+
+/// Paints a random glyph over each scrambling character, inside that character's box.
+class _ScramblePainter extends CustomPainter {
+  _ScramblePainter({
+    required this.span,
+    required this.style,
+    required this.from,
+    required this.band,
+    required this.glyphs,
+    required this.textAlign,
+    required this.maxLines,
+    required this.textScaler,
+    required this.direction,
+  });
+  final TextSpan span;
+  final TextStyle style;
+  final int from; // UTF-16 offset where the band starts
+  final List<String> band;
+  final List<String> glyphs;
+  final TextAlign textAlign;
+  final int? maxLines;
+  final TextScaler textScaler;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (band.isEmpty) return;
+    final layout = TextPainter(text: span, textAlign: textAlign, textDirection: direction, maxLines: maxLines, textScaler: textScaler)..layout(maxWidth: size.width);
+    var offset = from;
+    for (var i = 0; i < band.length; i++) {
+      final ch = band[i];
+      final end = offset + ch.length;
+      if (ch.trim().isNotEmpty) {
+        final boxes = layout.getBoxesForSelection(TextSelection(baseOffset: offset, extentOffset: end));
+        if (boxes.isNotEmpty) {
+          final box = boxes.first.toRect();
+          final glyph = TextPainter(
+            text: TextSpan(text: glyphs[i], style: style.copyWith(color: C.signal)),
+            textDirection: direction,
+            textScaler: textScaler,
+          )..layout();
+          final squeeze = glyph.width > box.width && glyph.width > 0 ? box.width / glyph.width : 1.0;
+          canvas.save();
+          canvas.translate(box.left + (box.width - glyph.width * squeeze) / 2, box.top);
+          canvas.scale(squeeze, 1);
+          glyph.paint(canvas, Offset.zero);
+          canvas.restore();
+        }
+      }
+      offset = end;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ScramblePainter old) => true;
 }
 
 // ---------------------------------------------------------------------------
