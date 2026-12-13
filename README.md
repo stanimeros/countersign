@@ -16,7 +16,7 @@ The service is something **you don't have to trust**:
 - **You approve exactly what you saw.** The signature covers a hash of the request's title and description. If
   anything changes after you approve, the tool rejects the approval.
 
-> **Status:** the server and Node SDK are written. The app is next.
+> **Status:** the server, Node SDK and iOS app are written. Next: TestFlight and the first real integration.
 >
 > **Scope:** public repo (portfolio), AGPL-3.0. iOS only, through TestFlight internal testing (each build expires after
 > 90 days and has to be re-uploaded). Kept deliberately small: two functions and Firestore, with no scheduled jobs,
@@ -56,7 +56,7 @@ The tool's own check in step 8 is what makes it safe. The server's check in step
 | [`spec/`](spec/protocol.md) | Wire format, crypto, API, and the test vectors every implementation must pass | Markdown + JSON |
 | `sdk/node/` | For tools: build, encrypt and send a request, verify the decision and webhooks | TypeScript, no dependencies |
 | `server/` | Firebase: `api` (HTTP), `requestFinished` (webhook), Firestore rules, and a TTL policy that deletes old requests | Cloud Functions v2 (TypeScript), Firestore, FCM, Auth |
-| `app/` *(next)* | Onboarding and keys, inbox, request detail, Face ID approve/deny, integrations | Flutter (iOS) |
+| `app/` | Sign in with Apple, keys (Secure Enclave + Keychain), inbox, request detail, Face ID approve/deny, integrations | Flutter (iOS), Swift for the enclave |
 
 ## Pairing and trust
 
@@ -93,6 +93,8 @@ if (verdict.approved) send();
 ```sh
 cd sdk/node && npm install && npm test            # unit tests + spec vectors
 cd server/functions && npm install && npm test    # builds, then end-to-end tests on the emulators (needs Java)
+cd app && flutter test                           # the app's crypto against spec/vectors.json
+cd app && flutter run                            # on a real iPhone: the Secure Enclave and push need one
 ```
 
 `npm run vectors` (in `sdk/node`) regenerates `spec/vectors.json`.
@@ -134,6 +136,7 @@ The project is `countersign-stanimeros` (Blaze, europe-west1). Deploy from `serv
 `firebase deploy --project prod --force` (`--force` accepts the webhook trigger's retry policy). Tests use the
 `demo-countersign` project on the emulators, so they never touch production.
 
-Still to set up for the app: Sign in with Apple in Firebase Auth, an APNs key uploaded to FCM, and the bundle id
-`com.stanimeros.countersign`. No domain is needed: `apiBase` is the `api` function's URL, and it travels inside the
+The iOS app is registered in Firebase (`app/lib/firebase_options.dart`, `app/ios/Runner/GoogleService-Info.plist`).
+Still to set up: Sign in with Apple in Firebase Auth, an APNs key uploaded to FCM, the bundle id
+`com.stanimeros.countersign` with the Sign in with Apple and Push capabilities, and a development team in Xcode. No domain is needed: `apiBase` is the `api` function's URL, and it travels inside the
 connection string.

@@ -1,5 +1,6 @@
 node_modules/
-lib/
+sdk/node/lib/
+server/functions/lib/
 *.log
 .DS_Store
 .env
