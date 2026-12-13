@@ -9,3 +9,9 @@ server/functions/lib/
 server/.firebase/
 server/*-debug.log
 server/ui-debug.log
+
+# iOS shipping (appstoresuite / fastlane): local only, never committed
+app/keys/
+app/fastlane/
+app/Gemfile
+app/Gemfile.lock
