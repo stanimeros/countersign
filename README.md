@@ -118,9 +118,22 @@ Countersign:
 4. Demo video, LinkedIn/X post, public repo.
 5. Later, maybe: an MCP proxy that gates any MCP server's tools, several approvers, Android.
 
-## Setup for a real deployment
+## Who can use it, and limits
 
-- A new Firebase project on Blaze, with the Firestore and Auth (Sign in with Apple) providers enabled. Put its id in
-  `server/.firebaserc` and run `firebase deploy` from `server/`.
-- An APNs key uploaded to FCM, and the bundle id `com.stanimeros.countersign`.
-- No domain is needed: `apiBase` is the `api` function's URL, and it travels inside the connection string.
+Anyone with the app. There are no accounts to request and no website: you sign in in the app, tap **Add
+integration**, and the app shows the connection string (it contains the API key) to paste into your tool. Revoking the
+integration in the app kills the key.
+
+It's free, with limits that keep the hosted service cheap: 60 requests per integration per hour, 5 devices and 20
+integrations per account, small payloads (title + description), and at most 5 function instances. The project has a
+€5 budget alert.
+
+## Deployment
+
+The project is `countersign-stanimeros` (Blaze, europe-west1). Deploy from `server/` with
+`firebase deploy --project prod --force` (`--force` accepts the webhook trigger's retry policy). Tests use the
+`demo-countersign` project on the emulators, so they never touch production.
+
+Still to set up for the app: Sign in with Apple in Firebase Auth, an APNs key uploaded to FCM, and the bundle id
+`com.stanimeros.countersign`. No domain is needed: `apiBase` is the `api` function's URL, and it travels inside the
+connection string.

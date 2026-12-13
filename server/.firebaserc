@@ -1,1 +1,1 @@
-{ "projects": { "default": "demo-countersign" } }
+{ "projects": { "default": "demo-countersign", "prod": "countersign-stanimeros" } }

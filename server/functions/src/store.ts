@@ -1,6 +1,6 @@
 // Collections, limits, shared dependencies and the request "view" tools see.
 //   users/{uid}/devices/{deviceId}   name, signingKey, encryptionKey, fcmToken?, createdAt
-//   integrations/{id}                uid, name, deviceIds, createdAt, revokedAt
+//   integrations/{id}                uid, name, deviceIds, createdAt, revokedAt, rate {hour, count}
 //   integrationSecrets/{id}          authHash, webhookSecret                     (server only)
 //   requests/{id}                    uid, integrationId, integrationName, status, contentHash, deviceIds,
 //                                    payload + keys (only while pending), hint, callbackUrl,
@@ -20,8 +20,12 @@ export const COL = {
 } as const;
 
 export const LIMITS = {
-  payloadChars: 600_000,
+  /** A request is a title and a description: 32 KB of ciphertext is plenty. */
+  payloadChars: 32_000,
   hintChars: 120,
+  requestsPerHour: 60,
+  devicesPerUser: 5,
+  integrationsPerUser: 20,
   nameChars: 60,
   callbackUrlChars: 2000,
   minTtlMs: 30 * 1000,

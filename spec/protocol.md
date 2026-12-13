@@ -139,5 +139,6 @@ history.
 The app reads its requests, devices and integrations straight from Firestore. The security rules allow owner reads
 and nothing else.
 
-Limits: `payload` ≤ 600 KB (b64url), `hint` ≤ 120 characters, `expiresAt` from 1 minute to 7 days ahead.
+Limits (`429 rate_limited` when exceeded): 60 requests per integration per hour, 5 devices and 20 active integrations
+per account, `payload` ≤ 32 KB (b64url), `hint` ≤ 120 characters, `expiresAt` from 1 minute to 7 days ahead.
 `callbackUrl` must be `https://` on a named host.

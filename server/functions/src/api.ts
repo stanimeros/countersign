@@ -24,6 +24,8 @@ function text(value: unknown, field: string, max: number, required: boolean): st
   return clean || undefined;
 }
 
+const limited = (message: string) => new HttpError(429, "rate_limited", message);
+
 const devicesOf = (ctx: Ctx, uid: string) => ctx.deps.db.collection(COL.users).doc(uid).collection(COL.devices);
 
 export const router = new Router()
@@ -35,6 +37,8 @@ export const router = new Router()
     if (!validSigningKey(b.signingKey)) throw bad("signingKey must be a P-256 uncompressed point (65 bytes, b64url)");
     if (!validEncryptionKey(b.encryptionKey)) throw bad("encryptionKey must be an X25519 public key (32 bytes, b64url)");
     const fcmToken = text(b.fcmToken, "fcmToken", 4096, false) ?? null;
+    const existing = (await devicesOf(ctx, uid).count().get()).data().count;
+    if (existing >= LIMITS.devicesPerUser) throw limited(`At most ${LIMITS.devicesPerUser} devices per account`);
     const id = newId("dev");
     await devicesOf(ctx, uid).doc(id).set({ name, signingKey: b.signingKey, encryptionKey: b.encryptionKey, fcmToken, createdAt: Timestamp.fromDate(ctx.deps.now()) });
     return { id };
@@ -60,6 +64,8 @@ export const router = new Router()
     if (typeof b.deviceId !== "string" || !ID_RE.test(b.deviceId) || !(await devicesOf(ctx, uid).doc(b.deviceId).get()).exists) {
       throw bad("deviceId must be one of your devices");
     }
+    const active = await ctx.deps.db.collection(COL.integrations).where("uid", "==", uid).where("revokedAt", "==", null).count().get();
+    if (active.data().count >= LIMITS.integrationsPerUser) throw limited(`At most ${LIMITS.integrationsPerUser} integrations per account`);
     const id = newId("int");
     const secret = newSecret();
     const batch = ctx.deps.db.batch();
@@ -104,8 +110,15 @@ export const router = new Router()
     if (b.callbackUrl !== undefined && !validCallbackUrl(b.callbackUrl, ctx.deps.emulator)) throw bad("callbackUrl must be an https URL on a named host");
 
     const ref = ctx.deps.db.collection(COL.requests).doc(newId("req"));
+    const integRef = ctx.deps.db.collection(COL.integrations).doc(integ.id);
     const expiresAt = new Date(expiresMs);
-    await ref.set({
+    const hour = Math.floor(now.getTime() / 3_600_000);
+    await ctx.deps.db.runTransaction(async (tx) => {
+      const rate = (await tx.get(integRef)).get("rate") || {};
+      const count = rate.hour === hour ? Number(rate.count) || 0 : 0;
+      if (count >= LIMITS.requestsPerHour) throw limited(`At most ${LIMITS.requestsPerHour} requests per hour per integration`);
+      tx.update(integRef, { rate: { hour, count: count + 1 } });
+      tx.set(ref, {
       uid: integ.uid,
       integrationId: integ.id,
       integrationName: integ.name,
@@ -119,6 +132,7 @@ export const router = new Router()
       createdAt: Timestamp.fromDate(now),
       expiresAt: expiresAt.toISOString(),
       deleteAt: Timestamp.fromMillis(expiresAt.getTime() + LIMITS.keepMs),
+      });
     });
     await pushRequest(ctx.deps, integ.uid, Object.keys(keys), ref.id, integ.name, hint || "needs your approval");
     return { id: ref.id, status: "pending", expiresAt: expiresAt.toISOString() };

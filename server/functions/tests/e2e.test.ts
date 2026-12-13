@@ -180,3 +180,16 @@ test("rules: owners read their own requests; nobody reads secrets or other users
   assert.equal(await read(stranger, `requests/${sent.id}`), 403);
   assert.equal(await read(stranger, `integrations/${integrationId}`), 403);
 });
+
+test("limits: requests per hour per integration, devices per account", async () => {
+  const { token, cs } = await setup();
+  for (let i = 0; i < 60; i++) await cs.request({ title: `Request ${i}` });
+  await assert.rejects(cs.request({ title: "One too many" }), (e: any) => e.status === 429 && e.code === "rate_limited");
+
+  for (let i = 0; i < 4; i++) {
+    const d = new FakeDevice();
+    assert.equal((await call(token, "POST", "/v1/devices", { name: `Phone ${i}`, signingKey: d.signingKey, encryptionKey: d.encryptionKey })).status, 200);
+  }
+  const extra = new FakeDevice();
+  assert.equal((await call(token, "POST", "/v1/devices", { name: "Sixth", signingKey: extra.signingKey, encryptionKey: extra.encryptionKey })).status, 429);
+});
