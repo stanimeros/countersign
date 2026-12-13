@@ -16,11 +16,10 @@ The service is something **you don't have to trust**:
 - **You approve exactly what you saw.** The signature covers a hash of the request's title and description. If
   anything changes after you approve, the tool rejects the approval.
 
-> **Status:** the server, Node SDK and iOS app are written. Next: TestFlight and the first real integration.
+> **Status:** early. The server, the Node SDK and the iOS app work end to end. AGPL-3.0.
 >
-> **Scope:** public repo (portfolio), AGPL-3.0. iOS only, through TestFlight internal testing (each build expires after
-> 90 days and has to be re-uploaded). Kept deliberately small: two functions and Firestore, with no scheduled jobs,
-> no Storage, no Hosting and no extra services.
+> Kept deliberately small: two functions and Firestore, with no scheduled jobs, no Storage, no Hosting and no extra
+> services.
 >
 > The Firestore rules are public on purpose. They only let users read their own data, every write goes through
 > Functions, and the security comes from the device signatures, not from the rules being secret.
@@ -111,13 +110,12 @@ An agent's `email_send` tool that should never email anyone without your yes:
 3. A periodic sweep polls anything still waiting, in case a webhook was lost, and cancels what passed its `expiresAt`.
    Expiry sends no webhook, because the tool set the deadline itself.
 
-## Phases
+## Roadmap
 
-1. ~~Spec, SDK, server~~ (written; run the tests).
-2. App: onboarding and keys, inbox, detail, approve/deny, integrations. TestFlight.
-3. First real integration: an email tool, end to end on a real email to yourself.
-4. Demo video, LinkedIn/X post, public repo.
-5. Later, maybe: an MCP proxy that gates any MCP server's tools, several approvers, Android.
+- An MCP proxy that puts any MCP server's tools behind approval, with no code changes in the tool.
+- Several approvers per integration (any one, or all of them).
+- SDKs beyond Node.
+- Android, with the signing key in StrongBox.
 
 ## Who can use it, and limits
 
@@ -126,16 +124,19 @@ integration**, and the app shows the connection string (it contains the API key)
 integration in the app kills the key.
 
 It's free, with limits that keep the hosted service cheap: 60 requests per integration per hour, 5 devices and 20
-integrations per account, small payloads (title + description), and at most 5 function instances. The project has a
-€5 budget alert.
+integrations per account, small payloads (title + description), and at most 5 function instances.
 
-## Deployment
+## Self-hosting
 
-The project is `countersign-stanimeros` (Blaze, europe-west1). Deploy from `server/` with
-`firebase deploy --project prod --force` (`--force` accepts the webhook trigger's retry policy). Tests use the
-`demo-countersign` project on the emulators, so they never touch production.
+The server is a plain Firebase project (Blaze plan, for Cloud Functions):
 
-The iOS app is registered in Firebase (`app/lib/firebase_options.dart`, `app/ios/Runner/GoogleService-Info.plist`).
-Still to set up: Sign in with Apple in Firebase Auth, an APNs key uploaded to FCM, the bundle id
-`com.stanimeros.countersign` with the Sign in with Apple and Push capabilities, and a development team in Xcode. No domain is needed: `apiBase` is the `api` function's URL, and it travels inside the
-connection string.
+1. Create a project and point `server/.firebaserc` at it.
+2. From `server/`, run `firebase deploy --project <your-project> --force`. This deploys the two functions, the
+   Firestore rules and indexes, and the TTL policy that deletes old requests. `--force` accepts the webhook trigger's
+   retry policy.
+3. Register an iOS app in the project, enable Sign in with Apple in Firebase Auth, and give Cloud Messaging an APNs key.
+4. Point the app at your project (`flutterfire configure` in `app/`) and set `apiBase` in `app/lib/src/api.dart` to your
+   `api` function's URL.
+
+No domain is needed: `apiBase` travels inside every connection string. The tests use the `demo-countersign` project on
+the emulators, so they never touch a real one.
