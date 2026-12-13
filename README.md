@@ -119,24 +119,9 @@ An agent's `email_send` tool that should never email anyone without your yes:
 
 ## Who can use it, and limits
 
-Anyone with the app. There are no accounts to request and no website: you sign in in the app, tap **Add
-integration**, and the app shows the connection string (it contains the API key) to paste into your tool. Revoking the
-integration in the app kills the key.
+Anyone with the app. Countersign is a hosted service, so there's nothing to deploy or run: you sign in in the app,
+tap **Add integration**, and the app shows the connection string (it contains the API key) to paste into your tool.
+Install the SDK in the tool and you're done. Revoking the integration in the app kills the key.
 
 It's free, with limits that keep the hosted service cheap: 60 requests per integration per hour, 5 devices and 20
 integrations per account, small payloads (title + description), and at most 5 function instances.
-
-## Self-hosting
-
-The server is a plain Firebase project (Blaze plan, for Cloud Functions):
-
-1. Create a project and point `server/.firebaserc` at it.
-2. From `server/`, run `firebase deploy --project <your-project> --force`. This deploys the two functions, the
-   Firestore rules and indexes, and the TTL policy that deletes old requests. `--force` accepts the webhook trigger's
-   retry policy.
-3. Register an iOS app in the project, enable Sign in with Apple in Firebase Auth, and give Cloud Messaging an APNs key.
-4. Point the app at your project (`flutterfire configure` in `app/`) and set `apiBase` in `app/lib/src/api.dart` to your
-   `api` function's URL.
-
-No domain is needed: `apiBase` travels inside every connection string. The tests use the `demo-countersign` project on
-the emulators, so they never touch a real one.
