@@ -374,9 +374,12 @@ class _PulseRingsState extends State<PulseRings> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) => SizedBox.square(
         dimension: widget.size,
-        child: CustomPaint(
-          painter: _RingsPainter(_c, widget.color, widget.rings),
-          child: Center(child: widget.child),
+        // Repaints every frame forever: keep that to its own layer.
+        child: RepaintBoundary(
+          child: CustomPaint(
+            painter: _RingsPainter(_c, widget.color, widget.rings),
+            child: Center(child: widget.child),
+          ),
         ),
       );
 }
@@ -493,7 +496,7 @@ class _LoaderState extends State<Loader> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(dimension: widget.size, child: CustomPaint(painter: _ArcPainter(_c, widget.color)));
+  Widget build(BuildContext context) => SizedBox.square(dimension: widget.size, child: RepaintBoundary(child: CustomPaint(painter: _ArcPainter(_c, widget.color))));
 }
 
 class _ArcPainter extends CustomPainter {

@@ -182,25 +182,35 @@ class _SignalDotState extends State<SignalDot> with SingleTickerProviderStateMix
   }
 
   @override
+  void didUpdateWidget(SignalDot old) {
+    super.didUpdateWidget(old);
+    // A request that stops being pending keeps its dot; without this the ticker runs forever.
+    if (widget.pulse && !_c.isAnimating) _c.repeat(reverse: true);
+    if (!widget.pulse && _c.isAnimating) _c.stop();
+  }
+
+  @override
   void dispose() {
     _c.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _c,
-        builder: (context, _) {
-          final glow = widget.pulse ? 0.35 + 0.65 * _c.value : 0.5;
-          return Container(
-            width: widget.size,
-            height: widget.size,
-            decoration: BoxDecoration(
-              color: widget.color,
-              shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: widget.color.withValues(alpha: 0.6 * glow), blurRadius: 10 * glow, spreadRadius: 1.5 * glow)],
-            ),
-          );
-        },
+  Widget build(BuildContext context) => RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) {
+            final glow = widget.pulse ? 0.35 + 0.65 * _c.value : 0.5;
+            return Container(
+              width: widget.size,
+              height: widget.size,
+              decoration: BoxDecoration(
+                color: widget.color,
+                shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: widget.color.withValues(alpha: 0.6 * glow), blurRadius: 10 * glow, spreadRadius: 1.5 * glow)],
+              ),
+            );
+          },
+        ),
       );
 }

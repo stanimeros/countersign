@@ -12,6 +12,8 @@ import '../icons.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
+  static final _fingerprints = <String, Future<String>>{};
+
   @override
   Widget build(BuildContext context) {
     final d = DeviceStore.instance.device!;
@@ -47,7 +49,8 @@ class SettingsScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     _Kv('device', d.id),
                     FutureBuilder(
-                      future: sha256Hex(fromB64url(d.signingKey)),
+                      // Cached: a future made in build re-hashes and flashes '…' on every rebuild.
+                      future: _fingerprints.putIfAbsent(d.signingKey, () => sha256Hex(fromB64url(d.signingKey))),
                       builder: (context, snap) => _Kv('key', snap.hasData ? [for (var i = 0; i < 16; i += 4) snap.data!.substring(i, i + 4)].join(' ') : '…'),
                     ),
                     const _Kv('enclave', 'p-256 · face id'),

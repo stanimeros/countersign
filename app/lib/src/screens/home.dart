@@ -59,7 +59,11 @@ class _HomeScreenState extends State<HomeScreen> {
           tween: Tween(begin: 0, end: 1),
           duration: fxFast,
           builder: (context, t, child) => Opacity(opacity: t, child: child),
-          child: IndexedStack(index: _tab, children: const [InboxScreen(), IntegrationsScreen(), SettingsScreen()]),
+          // IndexedStack keeps hidden tabs alive but doesn't pause them; TickerMode stops
+          // their looping animations (pulsing dots, rings) from ticking off-screen.
+          child: IndexedStack(index: _tab, children: [
+            for (final (i, tab) in const [InboxScreen(), IntegrationsScreen(), SettingsScreen()].indexed) TickerMode(enabled: i == _tab, child: tab),
+          ]),
         ),
         bottomNavigationBar: _NavBar(
           index: _tab,
